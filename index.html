@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Vijju ❤️</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif}
+body{
+  background:linear-gradient(180deg,#12001a,#2b0033,#12001a);
+  color:#fff1f5;
+}
+.hidden{display:none}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* LOCK */
+#lock{height:100vh;text-align:center}
+#lock input{padding:12px;border-radius:25px;border:none;text-align:center}
+#lock button{margin-top:10px;padding:10px 25px;border:none;border-radius:25px;background:#ff4f8b;color:white}
+
+/* APP */
+section{min-height:100vh;padding:30px}
+
+/* GAME */
+#board{display:grid;grid-template-columns:repeat(3,80px);gap:10px;margin-top:20px}
+#board button{
+  width:80px;height:80px;
+  font-size:32px;border:none;border-radius:15px;
+  background:#1f0026;color:white;
+  box-shadow:0 0 15px rgba(255,79,139,0.4);
+  animation:none;
+}
+.pop{
+  animation:pop 0.3s ease;
+}
+@keyframes pop{
+  0%{transform:scale(0.6)}
+  60%{transform:scale(1.2)}
+  100%{transform:scale(1)}
+}
+
+/* PROPOSAL */
+#proposalCard{
+  position:fixed;inset:0;
+  background:rgba(0,0,0,0.7);
+  display:none;align-items:center;justify-content:center;
+}
+#proposalBox{
+  background:#1f0026;padding:30px;border-radius:20px;text-align:center
+}
+
+/* NAV */
+nav{
+  position:fixed;bottom:0;width:100%;
+  display:flex;justify-content:space-around;
+  background:#1a001f;padding:10px 0
+}
+nav button{background:none;border:none;color:#ffd6e0}
+nav button.active{color:#ff4f8b}
+</style>
+</head>
+
+<body>
+
+<!-- LOCK -->
+<div id="lock" class="center">
+  <h2>Only one heart has the key 💗</h2>
+  <input id="pass" placeholder="Enter password">
+  <button onclick="unlock()">Unlock ✨</button>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+<section id="home">
+  <h1>Happy Birthday Vijju ❤️</h1>
+  <button onclick="openProposal()">One Question 💍</button>
+</section>
+
+<section id="game" class="center hidden">
+  <h2>Vijju ❤️ vs Me 🤍</h2>
+  <p style="margin-top:10px;color:#ffd6e0">
+    White heart 🤍 nenu raa…  
+    Computer tho kavalani odipotha 😌💗
+  </p>
+  <div id="board"></div>
+  <p id="result" style="margin-top:20px"></p>
+</section>
+</div>
+
+<!-- PROPOSAL -->
+<div id="proposalCard">
+  <div id="proposalBox">
+    <h2>Will you be mine forever? 💗</h2>
+    <button onclick="yes()">YES 💞</button>
+    <button onclick="yes()">Always YES 🫶</button>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgm" loop src="bg.mp3"></audio>
+<audio id="dheema" src="dheema.mp3"></audio>
+<audio id="pop" src="heart-pop.mp3"></audio>
+
+<!-- NAV -->
+<nav class="hidden" id="nav">
+  <button onclick="show('home')" class="active">Home</button>
+  <button onclick="show('game')">Game</button>
+</nav>
+
+<script>
+const PASSWORD="17-08-2026";
+const player="❤️";
+const computer="🤍";
+let turn=player;
+let gameOver=false;
+
+function unlock(){
+  if(pass.value===PASSWORD){
+    lock.classList.add("hidden");
+    app.classList.remove("hidden");
+    nav.classList.remove("hidden");
+    bgm.play().catch(()=>{});
+  }else alert("Try again pichi 🩷");
+}
+
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+}
+
+/* PROPOSAL */
+function openProposal(){
+  bgm.pause();
+  proposalCard.style.display="flex";
+  dheema.play();
+}
+function yes(){
+  proposalCard.style.display="none";
+}
+
+/* GAME */
+const board=document.getElementById("board");
+const result=document.getElementById("result");
+let cells=[];
+
+for(let i=0;i<9;i++){
+  const b=document.createElement("button");
+  b.onclick=()=>playerMove(b);
+  board.appendChild(b);
+  cells.push(b);
+}
+
+function playerMove(cell){
+  if(cell.innerText||gameOver)return;
+  place(cell,player);
+  if(checkWin(player)){
+    result.innerText="Vijju ❤️ gelichindhi… 🤍 kavalani odipoyindhi 😌💗";
+    gameOver=true;return;
+  }
+  setTimeout(computerMove,500);
+}
+
+function computerMove(){
+  if(gameOver)return;
+  const empty=cells.filter(c=>!c.innerText);
+  if(empty.length===0)return;
+  const cell=empty[Math.floor(Math.random()*empty.length)];
+  place(cell,computer);
+}
+
+function place(cell,symbol){
+  cell.innerText=symbol;
+  cell.classList.add("pop");
+  pop.currentTime=0;
+  pop.play();
+}
+
+function checkWin(sym){
+  const wins=[
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return wins.some(w=>w.every(i=>cells[i].innerText===sym));
+}
+</script>
+</body>
+  </html>
